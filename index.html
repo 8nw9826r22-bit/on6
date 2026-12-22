@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>SIMFLATTC</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Simflat">
+<meta name="theme-color" content="#0b0b0c"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#0b0b0c;font:13px/1.45 system-ui,sans-serif;color:#eceae4;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:none}
+#view{position:fixed;inset:0}#view canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}#view canvas:active{cursor:grabbing}
+#hud{position:fixed;left:0;right:0;bottom:16px;text-align:center;pointer-events:none;text-shadow:0 1px 3px #000c,0 0 14px #0008}
+#spd{font-size:44px;font-weight:600;font-variant-numeric:tabular-nums}#g{font-size:22px;margin-left:12px}#mph{font-size:24px;font-weight:600;font-variant-numeric:tabular-nums}#mphw{margin-left:14px;opacity:.85}
+#tcs{font-size:13px;font-weight:600;margin-left:10px;color:#ffb27a}
+#bar{width:240px;height:4px;margin:5px auto 0;background:#fff3;border-radius:2px;overflow:hidden}#rpm{height:100%;width:0;background:#eceae4}
+#help{position:fixed;top:max(10px,env(safe-area-inset-top));left:14px;max-width:min(640px,62vw);opacity:.86;text-shadow:0 1px 3px #000d;pointer-events:none;transition:opacity 1.2s}
+.dimhelp #help{opacity:0}.nohelp #help{opacity:0!important}
+#credit{position:fixed;left:14px;bottom:max(10px,env(safe-area-inset-bottom));font-size:10px;line-height:1.35;opacity:.62;pointer-events:none;text-shadow:0 1px 2px #000;max-width:min(260px,28vw)}
+#fps{display:none;position:fixed;top:52px;right:14px;font:12px ui-monospace,monospace;text-shadow:0 1px 2px #000}#fps.on{display:block}
+#note{position:fixed;left:50%;bottom:104px;transform:translateX(-50%);font-weight:600;color:#eceae4;background:#111b;padding:6px 14px;border-radius:6px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:5;text-align:center;max-width:80vw}
+#gear{position:fixed;top:max(10px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));height:34px;padding:0 12px;border:1px solid #fff5;border-radius:8px;background:#1118;color:#eceae4;font:600 12px system-ui;cursor:pointer;z-index:6}
+#set{display:none;position:fixed;top:54px;right:max(14px,env(safe-area-inset-right));width:min(330px,calc(100vw - 28px));max-height:calc(100vh - 80px);overflow:auto;background:#131313ee;border:1px solid #fff2;border-radius:10px;padding:14px 16px;z-index:7;box-sizing:border-box;touch-action:pan-y}#set.on{display:block}
+#set h2{font-size:14px;margin:0 0 8px}#set p{margin:8px 0;opacity:.8;font-size:12px}#set .q{display:flex;gap:8px}#set button{flex:1;padding:10px 0;border-radius:8px;border:1px solid #fff4;background:#222;color:#eceae4;font:600 13px system-ui;cursor:pointer}#set button.on{background:#eceae4;color:#111}#set a{color:#eceae4}
+#load{position:fixed;inset:0;background:#0b0b0c;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;z-index:20;transition:opacity .8s}#load.off{opacity:0;pointer-events:none}#load div.t{width:220px;height:3px;background:#fff2;border-radius:2px;overflow:hidden}#loadbar{height:100%;width:0;background:#b3161b}#load small{opacity:.6;max-width:300px;text-align:center}
+#touch,#rotate{display:none}body.touch #touch{display:block}body.touch #help{display:none}body.touch #credit{top:max(8px,env(safe-area-inset-top));bottom:auto;left:max(14px,env(safe-area-inset-left));font-size:9px;max-width:22vw}body.touch #hud{bottom:max(8px,env(safe-area-inset-bottom))}body.touch #spd{font-size:32px}body.touch #mphw,body.touch #bar{display:none}
+#touch .b{position:fixed;display:flex;align-items:center;justify-content:center;box-sizing:border-box;color:#fff;font:600 15px system-ui;text-align:center;line-height:1.1;background:rgba(24,25,26,.38);border:1.5px solid rgba(255,255,255,.38);border-radius:18px;touch-action:none;pointer-events:auto}#touch .b.on{background:rgba(10,10,10,.68);border-color:#fff}
+#touch .big{width:clamp(70px,14vw,108px);height:clamp(70px,14vw,108px);font-size:30px}#touch .tall{width:clamp(70px,13vw,100px);height:clamp(130px,44vh,230px);font-size:14px;overflow:hidden}#touch .sm{min-width:50px;height:34px;padding:0 9px;border-radius:10px;font-size:11px}
+#tL{left:max(14px,env(safe-area-inset-left));bottom:max(18px,env(safe-area-inset-bottom))}#tR{left:calc(max(14px,env(safe-area-inset-left)) + clamp(70px,14vw,108px) + 12px);bottom:max(18px,env(safe-area-inset-bottom))}
+#touch .tall i{position:absolute;left:0;right:0;bottom:0;height:0;background:rgba(255,255,255,.45);pointer-events:none}#touch .tall span{position:relative;z-index:1;pointer-events:none}body.tilt #tL,body.tilt #tR{display:none}
+#tG{right:max(14px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom))}#tB{right:calc(max(14px,env(safe-area-inset-right)) + clamp(70px,13vw,100px) + 12px);bottom:max(18px,env(safe-area-inset-bottom))}#tH{right:calc(max(14px,env(safe-area-inset-right)) + 2*clamp(70px,13vw,100px) + 24px);bottom:max(18px,env(safe-area-inset-bottom))}
+#tTop{position:fixed;display:flex;flex-wrap:wrap;justify-content:flex-end;max-width:64vw;gap:7px;right:calc(max(14px,env(safe-area-inset-right)) + 84px);top:max(10px,env(safe-area-inset-top));pointer-events:none}#touch #tTop .b{position:static}
+@media (orientation:portrait){body.touch #rotate{display:flex;position:fixed;left:0;right:0;top:34%;justify-content:center;pointer-events:none;font:600 16px system-ui;text-align:center;text-shadow:0 1px 4px #000}}
+</style></head><body>
+<div id="view"></div>
+<div id="help">W/↑ throttle · S/↓ brake, reverse (half pedal; hold Shift for full) · A D/← → steer · Space handbrake · E/Q shift · M manual/auto · T traction control · L lights · Enter respawn<br>Drag to move the camera round the car · wheel to zoom · V or double-click for the default view · G settings · F frame rate · H hide this</div>
+<div id="credit">Car model: 2014 Alfa Romeo 4C Launch Edition (MY15) by Ddiaz Design, CC BY-NC-SA 4.0, modified. Materials and sky: Poly Haven, ambientCG (CC0).</div>
+<div id="note"></div><div id="fps"></div>
+<div id="hud"><span id="spd">0</span> km/h<span id="mphw"><span id="mph">0</span> mph</span><span id="g">1</span><span id="tcs"></span><div id="bar"><div id="rpm"></div></div></div>
+<button id="gear">Settings</button>
+<div id="set"><h2>Picture quality</h2><div class="q"><button data-q="low">Low</button><button data-q="medium">Medium</button><button data-q="high">High</button></div><p>Low is for phones, Medium for laptops, High for a desktop graphics card. Changing it reloads the game. If the frame rate drops, the game lowers its internal resolution by itself.</p>
+<p>Car model: <a href="https://sketchfab.com/3d-models/2014-alfa-romeo-4c-launch-edition-my15-b7b7be7d4da74ff6b5a7526f60427b0b" target="_blank" rel="noopener">2014 Alfa Romeo 4C Launch Edition (MY15)</a> by Ddiaz Design, <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a> (non-commercial, share alike). Converted, repainted and relit for this game.</p><p>Scanned materials, props and sky: Poly Haven and ambientCG, CC0.</p><div class="q"><button id="setx">Close</button></div></div>
+<div id="touch"><div class="b big" id="tL" data-k="KeyA" data-hold>◀</div><div class="b big" id="tR" data-k="KeyD" data-hold>▶</div><div class="b tall" id="tB" data-k="KeyS" data-pedal="b"><i></i><span>BRAKE<br>REV</span></div><div class="b tall" id="tG" data-k="KeyW" data-pedal="g"><i></i><span>GAS</span></div><div class="b sm" id="tH" data-k="Space" data-hold>HAND<br>BRAKE</div>
+<div id="tTop"><div class="b sm" data-k="Enter">RESET</div><div class="b sm" data-k="KeyL">LIGHTS</div><div class="b sm" data-k="KeyV">VIEW</div><div class="b sm" id="tTilt" data-tilt>TILT</div><div class="b sm" data-k="KeyT">TC</div><div class="b sm" data-k="KeyM">A / M</div><div class="b sm" data-k="KeyQ">GEAR ▼</div><div class="b sm" data-k="KeyE">GEAR ▲</div></div></div>
+<div id="rotate">Rotate your phone to landscape to drive</div>
+<div id="load"><b>SIMFLATTC</b><div class="t"><div id="loadbar"></div></div><small id="loadtxt">Loading</small></div>
+<script src="three.min.js"></script><script src="physics.js"></script><script src="shaders.js"></script><script src="post.js"></script><script src="game.js"></script><script src="main.js"></script>
+</body></html>
